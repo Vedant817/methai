@@ -20,6 +20,10 @@ CREATE TABLE IF NOT EXISTS voice_assistant.rider_sessions
     last_error         String,
     model_close_code   Nullable(UInt16),
     model_close_reason String,
+    model_session_id   String,                            -- the model provider's id for the session, to look it up on their side
+    -- The person's places the model was sent (only with STORE_TRANSCRIPTS=true, else ''): a JSON array of
+    -- {id, name, label}. Cleared after 30 days.
+    past_locations     String CODEC(ZSTD(3)) TTL started_at + INTERVAL 30 DAY,
     -- What was said (only with STORE_TRANSCRIPTS=true, else ''): a JSON array of {at_ms, role, text},
     -- roles user, user_text, assistant, tool_call, tool_result. Riders' words: cleared after 30 days.
     conversation       String CODEC(ZSTD(3)) TTL started_at + INTERVAL 30 DAY
@@ -48,6 +52,10 @@ CREATE TABLE IF NOT EXISTS voice_assistant.driver_sessions
     last_error         String,
     model_close_code   Nullable(UInt16),
     model_close_reason String,
+    model_session_id   String,                            -- the model provider's id for the session, to look it up on their side
+    -- The person's places the model was sent (only with STORE_TRANSCRIPTS=true, else ''): a JSON array of
+    -- {id, name, label}. Cleared after 30 days.
+    past_locations     String CODEC(ZSTD(3)) TTL started_at + INTERVAL 30 DAY,
     -- What was said (only with STORE_TRANSCRIPTS=true, else ''): a JSON array of {at_ms, role, text},
     -- roles user, user_text, assistant, tool_call, tool_result. Drivers' words: cleared after 30 days.
     conversation       String CODEC(ZSTD(3)) TTL started_at + INTERVAL 30 DAY
@@ -78,6 +86,8 @@ CREATE TABLE IF NOT EXISTS voice_assistant.rider_sessions_queue
     last_error         String,
     model_close_code   Nullable(UInt16),
     model_close_reason String,
+    model_session_id   String,
+    past_locations     String,
     conversation       String
 )
 ENGINE = Kafka
@@ -111,6 +121,8 @@ CREATE TABLE IF NOT EXISTS voice_assistant.driver_sessions_queue
     last_error         String,
     model_close_code   Nullable(UInt16),
     model_close_reason String,
+    model_session_id   String,
+    past_locations     String,
     conversation       String
 )
 ENGINE = Kafka
